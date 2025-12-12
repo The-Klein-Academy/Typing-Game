@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Slow Typing Game</title>
+<style>
+  body {
+    background: #f0f9ff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    border: 3px solid #0096c7;
+    background: #caf0f8;
+    overflow: hidden;
+    margin: auto;
+    border-radius: 10px;
+  }
+
+  .letter {
+    position: absolute;
+    font-size: 80px;          /* BIG letters for Year 2 */
+    font-weight: bold;
+    color: #023e8a;
+    user-select: none;
+  }
+
+  #score {
+    font-size: 28px;
+    margin: 15px;
+    color: #03045e;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Typing Drop Game</h1>
+<p id="score">Score: 0</p>
+<div id="gameArea"></div>
+
+<script>
+let score = 0;
+let speed = 1;                    // MUCH slower starting speed
+let spawnInterval = 2000;         // New letter every 2 seconds (slower)
+let fallingLetters = [];
+
+const gameArea = document.getElementById("gameArea");
+
+// Function to spawn a new falling letter
+function spawnLetter() {
+  const letter = document.createElement("div");
+  letter.classList.add("letter");
+
+  const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+  letter.innerText = randomLetter;
+
+  letter.style.left = Math.random() * (gameArea.clientWidth - 60) + "px";
+  letter.style.top = "-100px";   // Start above the screen
+
+  gameArea.appendChild(letter);
+
+  fallingLetters.push({
+    element: letter,
+    letter: randomLetter,
+    y: -100
+  });
+}
+
+// Make letters fall
+function updateLetters() {
+  for (let item of fallingLetters) {
+    item.y += speed * 0.5; // Slower falling speed
+    item.element.style.top = item.y + "px";
+
+    if (item.y > gameArea.clientHeight) {
+      item.element.remove();
+    }
+  }
+
+  // Remove off-screen letters
+  fallingLetters = fallingLetters.filter(item => item.y < gameArea.clientHeight);
+
+  requestAnimationFrame(updateLetters);
+}
+
+// Typing detection
+document.addEventListener("keydown", (e) => {
+  const typed = e.key.toUpperCase();
+
+  for (let i = 0; i < fallingLetters.length; i++) {
+    if (fallingLetters[i].letter === typed) {
+      fallingLetters[i].element.remove();
+      fallingLetters.splice(i, 1);
+      score++;
+      speed += 0.05;          // Tiny speed increase, still gentle
+      document.getElementById("score").innerText = "Score: " + score;
+      break;
+    }
+  }
+});
+
+// Start game loop
+setInterval(spawnLetter, spawnInterval);
+updateLetters();
+
+</script>
+
+</body>
+</html>
